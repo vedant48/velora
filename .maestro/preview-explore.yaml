@@ -283,8 +283,11 @@ appId: com.vedant.velora
 - tapOn: "Go back"
 - tapOn: "Back to library"
 - tapOn: "Activity"
+# Maestro text matching is exact, not substring: assert the full feed line
+# ("E2E Bob" alone never equals any element's text and the wait times out
+# even while the row is on screen - run 46163678525).
 - extendedWaitUntil:
     visible:
-      text: "E2E Bob"
+      text: "E2E Bob watched Forrest Gump"
     timeout: 60000
 - takeScreenshot: p19-activity-tab-feed
