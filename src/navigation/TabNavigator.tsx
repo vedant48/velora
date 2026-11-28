@@ -10,10 +10,14 @@ import { MainTabParamList } from './types';
 // WatchlistScreen import removed with the tab (user direction 21 Nov: Want is
 // the watchlist now; screen source stays at ../screens/Watchlist/WatchlistScreen)
 import { DebugScreen } from '../screens/Debug/DebugScreen';
+import { ActivityScreen } from '../screens/Profile/ActivityScreen';
 import { LibraryScreen } from '../screens/Profile/LibraryScreen';
 import { AppColors, useAppTheme, useThemedStyles } from '../theme/ThemeContext';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
+
+// Tab mount of the friends feed: no back button (member request 28 Nov).
+const ActivityTabScreen: React.FC = () => <ActivityScreen showBackButton={false} />;
 
 export const TabNavigator: React.FC = () => {
   const { colors, mode } = useAppTheme();
@@ -55,6 +59,8 @@ export const TabNavigator: React.FC = () => {
             iconName = focused ? 'flash' : 'flash-outline';
           } else if (route.name === 'SearchTab') {
             iconName = focused ? 'search' : 'search-outline';
+          } else if (route.name === 'ActivityTab') {
+            iconName = focused ? 'people' : 'people-outline';
           } else if (route.name === 'ProfileTab') {
             iconName = focused ? 'person' : 'person-outline';
           } else if (route.name === 'DebugTab') {
@@ -79,6 +85,11 @@ export const TabNavigator: React.FC = () => {
         name="SearchTab"
         component={SearchScreen}
         options={{ tabBarLabel: 'Search', tabBarAccessibilityLabel: 'Search', tabBarStyle: { display: 'none' } }}
+      />
+      <Tab.Screen
+        name="ActivityTab"
+        component={ActivityTabScreen}
+        options={{ tabBarLabel: 'Activity', tabBarAccessibilityLabel: 'Activity' }}
       />
       {/* Watchlist tab removed (user direction 21 Nov): Want is the unified
           watchlist, reached from Profile > Want. Screen source kept at

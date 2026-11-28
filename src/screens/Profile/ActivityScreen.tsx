@@ -46,8 +46,10 @@ function timeAgo(iso: string): string {
   return new Date(iso).toLocaleDateString();
 }
 
-/** Must-style friends feed: what people you follow watched, rated and reviewed. */
-export const ActivityScreen: React.FC = () => {
+/** Must-style friends feed: what people you follow watched, rated and reviewed.
+    showBackButton=false when mounted as a root tab (member request 28 Nov:
+    Activity becomes a tab; the stack route from Settings stays unchanged). */
+export const ActivityScreen: React.FC<{ showBackButton?: boolean }> = ({ showBackButton = true }) => {
   const { colors } = useAppTheme();
   const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
@@ -63,7 +65,7 @@ export const ActivityScreen: React.FC = () => {
 
   return (
     <View style={[styles.root, { paddingTop: insets.top + 8 }]}>
-      <View style={{paddingHorizontal: ui.space.lg}}><ScreenHeader title="Activity" onBack={() => navigation.goBack()} /></View>
+      <View style={{paddingHorizontal: ui.space.lg}}><ScreenHeader title="Activity" onBack={showBackButton ? () => navigation.goBack() : undefined} /></View>
 
       {isLoading ? (
         <RowsSkeleton />
@@ -86,7 +88,7 @@ export const ActivityScreen: React.FC = () => {
           data={feed}
           keyExtractor={(e, i) => `${e.username}-${e.media_type}-${e.tmdb_id}-${i}`}
           refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => refetch()} tintColor={colors.textPrimary} colors={[colors.textPrimary]} progressBackgroundColor={colors.appleCard} />}
-          contentContainerStyle={styles.feedCard}
+          contentContainerStyle={[styles.feedCard, !showBackButton && styles.feedCardTab]}
           ItemSeparatorComponent={() => <View style={styles.sep} />}
           ListFooterComponent={
             <Text style={styles.explainer}>What people you follow watched, rated and reviewed.</Text>
@@ -152,6 +154,9 @@ const createStyles = (colors: AppColors) => StyleSheet.create({
     borderRadius: 14,
     overflow: 'hidden',
   },
+  // As a tab the feed scrolls under the frosted tab bar; same clearance the
+  // library grid uses.
+  feedCardTab: { marginBottom: ui.component.libraryGrid.bottomPadding },
   sep: { height: StyleSheet.hairlineWidth, backgroundColor: colors.appleSeparator, marginLeft: 62 },
   explainer: { textAlign: 'center', color: colors.appleText2, fontSize: 13, paddingVertical: 18, backgroundColor: colors.background },
   avatar: {

@@ -11,6 +11,7 @@
 const http = require('http');
 const https = require('https');
 const TMDB_HOST = 'proxy-api-server-f1an.onrender.com';
+const isTmdbUrl = (url) => url.startsWith('/v1/');
 const COMEDY_SERIES_PAGE1 = '/v1/tmdb/3/discover/tv?with_genres=35&page=1';
 const delayFor = (req) => {
   if (req.method !== 'GET') return 0;
@@ -21,7 +22,10 @@ const delayFor = (req) => {
 };
 http.createServer((req,res)=>{
  const delay=delayFor(req);
- if(delay)console.log('Delayed read:',req.url);
+ // Log every TMDB read with its applied delay: the log ships in the evidence
+ // artifact, which is how the exact URL the app sends can be audited.
+ if(isTmdbUrl(req.url))console.log('tmdb read, delay',delay+':',req.url);
+ else if(delay)console.log('Delayed read:',req.url);
  const isTmdb=req.url.startsWith('/v1/');
  const opt=isTmdb?{hostname:TMDB_HOST,path:req.url,method:req.method,headers:{...req.headers,host:TMDB_HOST},protocol:'https:'}:{hostname:'127.0.0.1',port:8787,path:req.url,method:req.method,headers:req.headers};
  const upstream=(isTmdb?https:http).request(opt,r=>{

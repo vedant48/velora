@@ -60,3 +60,22 @@ for (const [id, status, rating, watched, total] of SHOWS) {
 
 const { items } = await req('/library', {}, token);
 console.log(`library now holds ${items.length} items`);
+
+// Activity tab evidence (member request 28 Nov): the feed lists followees'
+// library rows, so bob gets two rows and alice follows him.
+const BOB = { username: 'e2e_bob', password: 'e2e-bob-pass-1' };
+const BOB_MOVIES = [
+  [13, 'watched'],    // Forrest Gump
+  [157336, 'watching'], // Interstellar
+];
+const { token: bobToken } = await req('/auth/login', { method: 'POST', body: JSON.stringify(BOB) });
+for (const [id, status] of BOB_MOVIES) {
+  const d = await tmdb(`/movie/${id}`);
+  await req(`/library/movie/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify({ mediaType: 'movie', tmdbId: id, title: d.title, posterPath: d.poster_path, backdropPath: d.backdrop_path, releaseDate: d.release_date, status }),
+  }, bobToken);
+  console.log(`seeded bob movie ${id} ${d.title} ${status}`);
+}
+await req('/social/follow/e2e_bob', { method: 'POST' }, token);
+console.log('e2e_alice now follows e2e_bob');

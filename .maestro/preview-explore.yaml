@@ -276,3 +276,15 @@ appId: com.vedant.velora
 - tapOn: "Dismiss"
 - assertNotVisible:
     id: "genre-sheet-movie"
+
+# 10. Activity tab: the friends feed as a root tab (member request 28 Nov).
+# Details -> Search results -> Home via Search's own back arrow (Search hides
+# the tab bar, so "Home" would hit the Android system home button).
+- tapOn: "Go back"
+- tapOn: "Back to library"
+- tapOn: "Activity"
+- extendedWaitUntil:
+    visible:
+      text: "E2E Bob"
+    timeout: 60000
+- takeScreenshot: p19-activity-tab-feed
